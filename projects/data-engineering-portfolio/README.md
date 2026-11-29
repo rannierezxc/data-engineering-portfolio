@@ -34,5 +34,6 @@ uv run pytest
 ## Phase 4: Clout Warehouse and DBT
 "I followed an ELT pattern. A Python loader copies validated Parquet from my S3-compatible lake into a raw layer in BigQuery using load jobs. The table is partitioned by day, and each load overwrites only its own partition through a partition decorator, so backfills are idempotent and it works within the Sandbox's no-DML limits. Transformations are in dbt Core with staging, intermediate and marts layers: staging de-duplicates and adds surrogate keys, intermediate does joins and aggregations, and marts expose an hourly fact, a daily fact with rolling averages, and SCD1 and SCD2 location dimensions, the SCD2 one built with a dbt snapshot. I have 34 data tests, including generic tests, dbt_utils range and composite-key tests, a custom generic test, and singular tests such as a reconciliation between the hourly and daily facts. Source freshness alerts me if ingestion stops. The same project also runs against a local DuckDB target, which I use for development and CI."
 
-dbt_lineage_graph.png
-google_cloud_bigquery.png
+![alt text](dbt_lineage_graph.png)
+
+![alt text](google_cloud_bigquery.png)
