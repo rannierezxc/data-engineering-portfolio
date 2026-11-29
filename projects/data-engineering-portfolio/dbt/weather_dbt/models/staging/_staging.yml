@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_weather__readings
+    description: "Cleaned hourly readings: renamed columns, de-duplicated, with a surrogate key."
+    columns:
+      - name: reading_id
+        description: "hash of city + reading_at_utc. One per city-hour"
+        data_tests:
+          - unique
+          - not_null
+      - name: city
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_seeds__cities')
+                field: city
+      - name: reading_at_utc
+        data_tests:
+          - not_null
+      - name: humidity_pct
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: precipitation_mm
+        data_tests:
+          - non_negative
+      - name: wind_speed_kmh
+        data_tests:
+          - non_negative
+
+  - name: stg_seeds__cities
+    description: "reference data about each city, from seeds/cities.csv"
+    columns:
+      - name: city
+        data_tests:
+          - unique
+          - not_null
+      - name: climate_zone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["tropical", "temperate"]

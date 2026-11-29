@@ -7,3 +7,7 @@ data/
 .pytest_cache/
 .ruff_cache/
 .mpyp_cache/
+dbt/weather_dbt/target/
+dbt/weather_dbt/dbt_packages/
+dbt/weather_dbt/logs/
+

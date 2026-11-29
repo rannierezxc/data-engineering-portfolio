@@ -1,0 +1,10 @@
+snapshots:
+  - name: snap_cities
+    relation: ref('cities')
+    description: "tracks every change to a city's attributes over time (scd type2)."
+    config:
+      schema: snapshots
+      unique_key: city
+      strategy: check
+      check_cols: ["country", "region", "latitude", "longitude", "timezone", "climate_zone"]
+

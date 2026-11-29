@@ -2,6 +2,7 @@
 secrets and connection settings, read from environment variables or a local .env file"""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,13 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr
     s3_bucket: str = "weather-lake"
     s3_use_ssl: bool = False
+
+    # phase4: where the raw layer for dbt lives
+    warehouse_target: Literal["duckdb", "bigquery"] = "duckdb"
+    duckdb_path: str = "data/warehouse.duckdb"
+    gcp_project_id: str | None = None
+    bq_raw_dataset: str = "raw"
+    bq_location: str = "US"
 
     @property
     def postgres_conninfo(self) -> str:

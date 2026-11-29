@@ -28,6 +28,11 @@ from weather_pipeline.load_postgres import (
     load_raw_readings,
     sync_dim_location,
 )
+from weather_pipeline.load_warehouse import (
+    load_to_bigquery,
+    load_to_duckdb,
+    read_lake_days,
+)
 from weather_pipeline.logging_config import setup_logging
 from weather_pipeline.main import dates_to_process, extract_day
 from weather_pipeline.settings import Settings, get_settings
@@ -37,6 +42,7 @@ logger = logging.getLogger(__name__)
 COMMANDS = {
     "ingest": "API -> raw JSON + curated Parquet in the lake",
     "load-postgres": "curated Parquet -> PostgreSQL star schema",
+    "load-warehouse": "curated Parquet -> warehouse RAW layer (DuckDB or BigQuery) for dbt",
     "run": "ingest, then load-postgres",
 }
 
@@ -90,6 +96,22 @@ def load_postgres(
             logger.info("%s: %d lake rows -> %d fact rows", target_date, len(readings), fact_rows)
         return missing
 
+def load_warehouse(
+	dates: list[date], filesystem: fs.FileSystem, bucket: str, settings: Settings
+) -> int:
+	"""Returns 1 if the lake had nothing for these dates, else 0."""
+	table = read_lake_days(dates, filesystem=filesystem, bucket=bucket)
+	if table.num_rows == 0:
+		logger.warning("Nothing in the lake for %s", dates)
+		return 1
+	if settings.warehouse_target == "bigquery":
+		load_to_bigquery(table, settings)
+	else:
+		total = load_to_duckdb(table, settings.duckdb_path)
+		logger.info("DuckDB: loaded %d rows (%d in raw table)", table.num_rows, total)
+	return 0
+
+
 
 def main(argv: list[str] | None = None) -> int:
     setup_logging()
@@ -103,7 +125,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("ingest", "run"):
         problems += ingest(dates, filesystem, settings.s3_bucket)
     if args.command in ("load-postgres", "run"):
-        problems += load_postgres(dates, filesystem, settings.s3_bucket, settings)
+       	problems += load_postgres(dates, filesystem, settings.s3_bucket, settings)
+    if args.command in ("load-warehouse", "run"):
+        problems += load_warehouse(dates, filesystem, settings.s3_bucket, settings)
     return 1 if problems else 0
 
 

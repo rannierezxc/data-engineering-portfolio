@@ -1,0 +1,6 @@
+city,country,region,latitude,longitude,timezone,climate_zone
+Manila,Philippines,Metro Manila,14.5995,120.9842,Asia/Manila,tropical
+Cebu,Philippines,Central Visayas,10.3157,123.8854,Asia/Manila,tropical
+Davao,Philippines,Davao Region,7.1907,125.4553,Asia/Manila,tropical
+Singapore,Singapore,Central,1.3521,103.8198,Asia/Singapore,tropical
+Tokyo,Japan,Kanto,35.6762,139.6503,Asia/Tokyo,temperate

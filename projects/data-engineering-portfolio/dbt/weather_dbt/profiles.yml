@@ -1,0 +1,18 @@
+weather_dbt:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', '../../data/warehouse.duckdb') }}"
+      schema: analytics
+      threads: 4
+
+    bigquery:
+      type: bigquery
+      method: oauth #uses 'gcloud auth application-default login', or GOOGLE_APPLICATION_CREDENTIALS
+      project: "{{ env_var('GCP_PROJECT_ID', 'set-GCP_PROJECT_ID') }}"
+      dataset: analytics
+      location: "{{ env_var('BQ_LOCATION', 'US') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
