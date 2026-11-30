@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  quality-and-tests:
+    name: Lint, Type-Check, Pytest & dbt Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: weather
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: weather
+
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U weather -d weather"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: weather
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: ci-test-password
+      S3_ENDPOINT: localhost:9000
+      S3_ACCESS_KEY: ci-access-key
+      S3_SECRET_KEY: ci-secret-key
+      S3_BUCKET: weather-lake
+    
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      
+      - name: Install dependencies (all groups)
+        run: uv sync --frozen --all-groups
+
+      - name: Lint with Ruff
+        run: uv run ruff check .
+
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check .
+
+      - name: Type-check with mypy
+        run: uv run mypy weather_pipeline
+
+      - name: Run unit and PostgreSQL integration tests
+        run: uv run pytest -v
+
+      - name: Seed a local DuckDB warehouse and run dbt build
+        run: |
+          uv run python -c "
+          from datetime import date
+          from weather_pipeline.config import CITIES
+          from weather_pipeline.lake import readings_to_table
+          from weather_pipeline.load_warehouse import load_to_duckdb
+          from tests.test_load_postgres import make_readings
+
+          day = date(2026, 11, 10)
+          table = readings_to_table(make_readings(day), day)
+          load_to_duckdb(table, 'data/warehouse.duckdb')
+          "
+
+          cd dbt/weather_dbt
+          uv run --group dbt dbt deps
+          uv run --group dbt dbt build
+          uv run --group dbt dbt source freshness
