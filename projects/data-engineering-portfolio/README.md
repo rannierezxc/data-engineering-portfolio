@@ -1,6 +1,18 @@
 # 🌦️ Weather Data Platform
+![CI](https://github.com/YOUR_USERNAME/data-engineering-portfolio/actions/workflows/ci.yml/badge.svg)
 
 An end-to-end data engineering portfolio project, built in phases.
+
+Resilient API extraction with Pydantic v2 data contracts and tenacity exponential backoff.
+
+Medallion Data Lake on S3-compatible storage (MinIO): untouched Bronze JSON + Hive-partitioned Silver Parquet with explicit PyArrow schemas and idempotent partition overwrite.
+
+Kimball Dimensional Modeling in PostgreSQL (Star Schema + hand-written SCD Type 2 point-in-time joins) and in dbt Core (staging → intermediate → marts, snapshots, seeds, source freshness, and 34 data tests).
+
+Apache Airflow 3 daily orchestration with dependency isolation (/opt/project-venv), XComs, and parallel task branches.
+
+CI/CD with GitHub Actions running Ruff, strict mypy, 37 pytest tests (against a live Postgres service container), and a full 44-node dbt build on every push.
+
 
 ## Phase 1: Resilient Python Ingestion
 "I built a modular ingestion pipeline for a weather API. I separated the API's response contract from my internal row model using Pydantic, so schema changes upstream fail loudly at the boundary instead of corrupting downstream tables. The client retries only transient errors (429 and 5xx) using exponential backoff with jitter, and fails fast on 4xx. Storage is date-partitioned and idempotent, so backfills are safe. Everything's covered by unit tests that mock HTTP, including the retry behavior."
@@ -37,3 +49,12 @@ uv run pytest
 ![alt text](dbt_lineage_graph.png)
 
 ![alt text](google_cloud_bigquery.png)
+
+
+## Phase 5: Airflow & CI/CD
+"I orchestrated the platform with Apache Airflow 3 in Docker using LocalExecutor. To avoid dependency conflicts between Airflow and my project's packages—especially dbt and Pydantic—I extended the Airflow image with a multi-environment setup where uv installs the pipeline and dbt into an isolated /opt/project-venv from my lockfile. The daily DAG uses a TaskFlow @task to resolve the logical date and pass it via XCom to BashOperator tasks: it ingests to the MinIO Parquet lake first, fans out in parallel to load both the PostgreSQL star schema and the analytical warehouse raw layer, and then runs dbt build (8 models, seed, SCD2 snapshot, and 34 data tests) followed by dbt source freshness. Every stage is idempotent by date, so backfills and task retries never duplicate data. Finally, a GitHub Actions CI pipeline runs Ruff, strict mypy, 37 pytest tests against a live Postgres service container, and a full dbt build on every push and Pull Request."
+
+![alt text](airflow_graph.png)
+
+
+
