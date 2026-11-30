@@ -11,3 +11,5 @@ dbt/weather_dbt/target/
 dbt/weather_dbt/dbt_packages/
 dbt/weather_dbt/logs/
 
+#airflow
+airflow/logs/

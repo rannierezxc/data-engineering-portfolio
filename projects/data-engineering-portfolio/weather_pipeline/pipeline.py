@@ -67,9 +67,7 @@ def ingest(dates: list[date], filesystem: fs.FileSystem, bucket: str) -> int:
     for target_date in dates:
         readings, failed = extract_day(target_date, save_raw=save_raw)
         if readings:
-            write_curated_parquet(
-                readings_to_table(readings, target_date), filesystem=filesystem, bucket=bucket
-            )
+            write_curated_parquet(readings_to_table(readings, target_date), filesystem=filesystem, bucket=bucket)
             logger.info("%s: wrote %d readings to the lake", target_date, len(readings))
         if failed:
             logger.error("%s: failed cities -> %s", target_date, ", ".join(failed))
@@ -77,9 +75,7 @@ def ingest(dates: list[date], filesystem: fs.FileSystem, bucket: str) -> int:
     return failures
 
 
-def load_postgres(
-    dates: list[date], filesystem: fs.FileSystem, bucket: str, settings: Settings
-) -> int:
+def load_postgres(dates: list[date], filesystem: fs.FileSystem, bucket: str, settings: Settings) -> int:
     """returns the number of days that had no date in the lake"""
     missing = 0
     with psycopg.connect(settings.postgres_conninfo, autocommit=True) as conn:
@@ -96,21 +92,19 @@ def load_postgres(
             logger.info("%s: %d lake rows -> %d fact rows", target_date, len(readings), fact_rows)
         return missing
 
-def load_warehouse(
-	dates: list[date], filesystem: fs.FileSystem, bucket: str, settings: Settings
-) -> int:
-	"""Returns 1 if the lake had nothing for these dates, else 0."""
-	table = read_lake_days(dates, filesystem=filesystem, bucket=bucket)
-	if table.num_rows == 0:
-		logger.warning("Nothing in the lake for %s", dates)
-		return 1
-	if settings.warehouse_target == "bigquery":
-		load_to_bigquery(table, settings)
-	else:
-		total = load_to_duckdb(table, settings.duckdb_path)
-		logger.info("DuckDB: loaded %d rows (%d in raw table)", table.num_rows, total)
-	return 0
 
+def load_warehouse(dates: list[date], filesystem: fs.FileSystem, bucket: str, settings: Settings) -> int:
+    """Returns 1 if the lake had nothing for these dates, else 0."""
+    table = read_lake_days(dates, filesystem=filesystem, bucket=bucket)
+    if table.num_rows == 0:
+        logger.warning("Nothing in the lake for %s", dates)
+        return 1
+    if settings.warehouse_target == "bigquery":
+        load_to_bigquery(table, settings)
+    else:
+        total = load_to_duckdb(table, settings.duckdb_path)
+        logger.info("DuckDB: loaded %d rows (%d in raw table)", table.num_rows, total)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -125,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("ingest", "run"):
         problems += ingest(dates, filesystem, settings.s3_bucket)
     if args.command in ("load-postgres", "run"):
-       	problems += load_postgres(dates, filesystem, settings.s3_bucket, settings)
+        problems += load_postgres(dates, filesystem, settings.s3_bucket, settings)
     if args.command in ("load-warehouse", "run"):
         problems += load_warehouse(dates, filesystem, settings.s3_bucket, settings)
     return 1 if problems else 0

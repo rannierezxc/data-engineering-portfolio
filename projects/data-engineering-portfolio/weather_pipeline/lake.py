@@ -49,9 +49,7 @@ def ensure_bucket(filesystem: fs.FileSystem, bucket: str) -> None:
 
 def readings_to_table(readings: list[WeatherReading], target_date: date) -> pa.Table:
     ingested_at = datetime.now(UTC)
-    rows = [
-        r.model_dump() | {"reading_date": target_date, "ingested_at": ingested_at} for r in readings
-    ]
+    rows = [r.model_dump() | {"reading_date": target_date, "ingested_at": ingested_at} for r in readings]
     return pa.Table.from_pylist(rows, schema=LAKE_SCHEMA)
 
 
@@ -84,9 +82,7 @@ def write_curated_parquet(table: pa.Table, *, filesystem: fs.FileSystem, bucket:
     )
 
 
-def read_curated_day(
-    target_date: date, *, filesystem: fs.FileSystem, bucket: str
-) -> list[WeatherReading]:
+def read_curated_day(target_date: date, *, filesystem: fs.FileSystem, bucket: str) -> list[WeatherReading]:
     """Read one day back from the lake (all cities) as validated readings"""
     path = f"{bucket}/{CURATED_PREFIX}/reading_date={target_date.isoformat()}"
     if filesystem.get_file_info(path).type == fs.FileType.NotFound:

@@ -84,10 +84,7 @@ def sync_dim_location(conn: psycopg.Connection, cities: list[City]) -> None:
         with conn.cursor() as cur:
             cur.executemany(
                 "insert into stg_location values (%s, %s, %s, %s, %s, %s)",
-                [
-                    (c.name, c.country, c.region, c.latitude, c.longitude, c.timezone)
-                    for c in cities
-                ],
+                [(c.name, c.country, c.region, c.latitude, c.longitude, c.timezone) for c in cities],
             )
         run_sql_file(conn, "03_scd2_dim_location.sql")
 

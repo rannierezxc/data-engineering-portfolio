@@ -65,9 +65,7 @@ def manila_moved():
 
 
 def test_dim_date_is_populated(conn):
-    row = conn.execute(
-        "SELECT day_name, is_weekend FROM warehouse.dim_date WHERE date_key = 20261108"
-    ).fetchone()
+    row = conn.execute("SELECT day_name, is_weekend FROM warehouse.dim_date WHERE date_key = 20261108").fetchone()
     assert row == ("Sunday", True)
 
 
@@ -78,10 +76,7 @@ def test_scd2_only_adds_rows_when_something_changes(conn):
 
     sync_dim_location(conn, manila_moved())
 
-    rows = conn.execute(
-        "SELECT region, is_current FROM warehouse.dim_location "
-        "WHERE city = 'Manila' ORDER BY valid_from"
-    ).fetchall()
+    rows = conn.execute("SELECT region, is_current FROM warehouse.dim_location WHERE city = 'Manila' ORDER BY valid_from").fetchall()
     assert rows == [("Metro Manila", False), ("NCR", True)]
     assert scalar(conn, "SELECT count(*) FROM warehouse.dim_location WHERE is_current") == 5
 
@@ -100,8 +95,5 @@ def test_fact_points_to_version_valid_at_reading_time(conn):
     sync_dim_location(conn, manila_moved())  # the change happens now, after the readings
 
     load_fact_for_date(conn, DAY)
-    regions = conn.execute(
-        "SELECT DISTINCT l.region FROM warehouse.fact_weather_readings as f "
-        "JOIN warehouse.dim_location as l using (location_sk) where l.city = 'Manila'"
-    ).fetchall()
+    regions = conn.execute("SELECT DISTINCT l.region FROM warehouse.fact_weather_readings as f JOIN warehouse.dim_location as l using (location_sk) where l.city = 'Manila'").fetchall()
     assert regions == [("Metro Manila",)]

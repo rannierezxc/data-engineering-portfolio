@@ -42,7 +42,7 @@ dev = [
 pythonpath = ["."]
 
 [tool.ruff]
-line-length = 100
+line-length = 200
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -51,7 +51,7 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 python_version = "3.12"
 strict= true
-exclude = ["tests/"]
+exclude = ["tests/", "airflow/"]
 
 
 [[tool.mypy.overrides]]

@@ -49,9 +49,7 @@ def dates_to_process(args: argparse.Namespace) -> list[date]:
     return [datetime.now(UTC).date() - timedelta(days=1)]
 
 
-def extract_day(
-    target_date: date, save_raw: SaveRawFn = save_raw_json
-) -> tuple[list[WeatherReading], list[str]]:
+def extract_day(target_date: date, save_raw: SaveRawFn = save_raw_json) -> tuple[list[WeatherReading], list[str]]:
     """fetch, save raw, validate, and flatten every city. Returns (readings, failed_cities)
 
     'save_raw' decides where raw json goes: local disk by default, the data lake in phase3.

@@ -33,11 +33,7 @@ class Settings(BaseSettings):
 
     @property
     def postgres_conninfo(self) -> str:
-        return (
-            f"host={self.postgres_host} port={self.postgres_port} "
-            f"dbname={self.postgres_db} user={self.postgres_user} "
-            f"password={self.postgres_password.get_secret_value()}"
-        )
+        return f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} user={self.postgres_user} password={self.postgres_password.get_secret_value()}"
 
 
 @lru_cache

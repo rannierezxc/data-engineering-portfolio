@@ -38,9 +38,7 @@ def test_table_matches_lake_schema(manila, sample_payload):
 
 
 def test_parquet_is_partitioned_by_date_and_city(tmp_path, manila, sample_payload):
-    write_curated_parquet(
-        make_table(manila, sample_payload), filesystem=LOCAL, bucket=bucket_in(tmp_path)
-    )
+    write_curated_parquet(make_table(manila, sample_payload), filesystem=LOCAL, bucket=bucket_in(tmp_path))
 
     files = [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.parquet")]
     assert files == ["curated/weather_readings/reading_date=2026-11-10/city=Manila/part-0.parquet"]
